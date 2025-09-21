@@ -2,11 +2,13 @@ const { app, BrowserWindow, ipcMain } = require("electron");
 const path = require("path");
 const ping = require("ping");
 
+// Global variables
 let mainWindow;
 const MAX_SIZE = 500;
 const records = new Array(MAX_SIZE);
 let recordsIndex = 0;
 
+// Main window creation
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 400,
@@ -15,20 +17,20 @@ function createWindow() {
       preload: path.join(__dirname, "preload.js"),
     },
     resizable: false,
-    autoHideMenuBar: true, // <--- oculta la barra de menú
-    frame: true, // puedes poner false si quieres ventana sin bordes ni barra
+    autoHideMenuBar: true,
+    frame: true,
   });
 
-  mainWindow.setMenu(null); // <--- elimina cualquier menú que quede
-
+  mainWindow.setMenu(null);
   mainWindow.loadFile("index.html");
 }
 
+// App initialization
 app.whenReady().then(() => {
   createWindow();
-  console.log("App lista y ventana creada.");
+  console.log("App ready and window created");
 
-  // Auto-start en Windows/macOS
+  // Auto-start on Windows/macOS
   app.setLoginItemSettings({
     openAtLogin: true,
     path: app.getPath("exe"),
@@ -45,6 +47,7 @@ app.on("window-all-closed", () => {
   if (process.platform !== "darwin") app.quit();
 });
 
+// Internet quality categorization
 function categorize(ms) {
   if (ms < 50)
     return { label: `Internet excelente (${ms} ms)`, category: "excelente" };
@@ -64,6 +67,7 @@ function categorize(ms) {
   return { label: `sin datos (${ms} ms)`, category: "desconocido" };
 }
 
+// Calculate rolling average from circular buffer
 function calculateAverage(records) {
   if (!records.length) return null;
 
@@ -80,21 +84,23 @@ function calculateAverage(records) {
   return Math.floor(total / elements || 0);
 }
 
+// Add new record to circular buffer
 function addAverageRecord(value) {
   records[recordsIndex] = value;
   recordsIndex = (recordsIndex + 1) % MAX_SIZE;
 }
 
+// Main ping monitoring loop
 function startPingLoop() {
   setInterval(async () => {
-    console.log("=== Nuevo ping ===");
+    console.log("=== New ping ===");
     try {
-      console.log("Iniciando ping a google.com...");
+      console.log("Starting ping to google.com...");
       const res = await ping.promise.probe("google.com", { timeout: 1 });
-      console.log("Respuesta raw:", res);
+      console.log("Raw response:", res);
 
       let ms = Number(res.time);
-      console.log("Tiempo medido:", ms);
+      console.log("Measured time:", ms);
 
       const { label, category } = categorize(ms);
       addAverageRecord(ms);
@@ -107,7 +113,7 @@ function startPingLoop() {
         });
       }
     } catch (err) {
-      console.error("Error haciendo ping:", err);
+      console.error("Error doing ping:", err);
       if (mainWindow) {
         mainWindow.webContents.send("status-update", "sin datos");
       }
