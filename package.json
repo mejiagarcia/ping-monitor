@@ -1,0 +1,50 @@
+{
+  "name": "ping-monitor",
+  "version": "1.0.0",
+  "description": "Simple Electron app to monitor ping latency",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "collectCoverageFrom": [
+      "main.js",
+      "!node_modules/**"
+    ],
+    "testMatch": [
+      "**/*.test.js"
+    ]
+  },
+  "author": "Carlos Mejía",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "dependencies": {
+    "ping": "^0.4.4"
+  },
+  "build": {
+    "appId": "com.mejiagarcia.pingmonitor",
+    "productName": "Ping Monitor",
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "package.json"
+    ],
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.utilities"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "icon.ico"
+    }
+  }
+}
