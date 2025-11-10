@@ -24,22 +24,6 @@
       <div id="status">Esperando datos...</div>
       <div id="average">-</div>
     </div>
-    <script>
-      const colors = {
-        excelente: "#4caf50", // verde
-        aceptable: "#8bc34a", // verde lima
-        peligroso: "#ffc107", // amarillo
-        lag: "#ff9800", // naranja
-        feo: "#f44336", // rojo
-        desconocido: "#9e9e9e", // gris
-      };
-
-      window.electronAPI.onStatusUpdate((data) => {
-        document.getElementById("status").innerText = data.label;
-        document.getElementById("average").innerText = data.average;
-        document.body.style.backgroundColor =
-          colors[data.category] || "#ffffff";
-      });
-    </script>
+    <script src="dist/renderer.js"></script>
   </body>
 </html>
